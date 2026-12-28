@@ -1152,7 +1152,7 @@ async function adminUnlock(){
   if(!code){err.textContent="اكتب الكود الأول";return}
   if(!sb){err.textContent="التحقق بيتم من السيرفر واتصال Supabase مش جاهز — جرّب من صفحة أدمن المنصة الرئيسية";return}
   err.textContent="بيتحقق من الكود...";
-  const {data,error}=await sb.rpc("check_admin_code",{candidate:code});
+  const email=(prompt("إيميل الأدمن")||"").trim();if(!email){err.textContent="إيميل الأدمن مطلوب";return}const {data,error}=await sb.auth.signInWithPassword({email,password:code});
   if(error){err.textContent="التحقق لسه مش متفعل في Supabase — نفّذ قسم 6 من ملف supabase-setup.sql في SQL Editor";return}
   if(!data||!data.session){err.textContent="بيانات الدخول غير صحيحة — الأدمن مش هيتفتح";return}session=data.session;
   /* الكود صح — الخطوة اللي كانت ناقصة وخلّت الكتابة تقف على «سجّل دخول
