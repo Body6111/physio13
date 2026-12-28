@@ -5,7 +5,7 @@
    فالمحتوى يفضل محدّث لحظيًا. وكمان بيستقبل إشعارات الدفع
    (Web Push) اللي الأدمن بيبعتها من صفحة الأدمن وبيعرضها على
    الموبايل حتى والموقع مقفل تمامًا. */
-const CACHE = "sahli-physio-v3";
+const CACHE = "sahli-physio-v4";
 const CORE = [
   "./",
   "./index.html",
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+          if (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
           return res;
         })
         .catch(() => caches.match("./index.html"))
