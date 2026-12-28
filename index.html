@@ -136,30 +136,7 @@ const adminName=()=>{try{return sessionStorage.getItem("sahli-admin-name")||""}c
    في الجلسة وبيخزّن النتيجة في sessionStorage. أي فشل (حجب/شبكة) بيرجّع
    قيمًا فارغة وبتتسجل الزيارة من غير موقع بدل ما تضيع. */
 let geoPromise=null;
-function visitorGeo(){
-  if(geoPromise)return geoPromise;
-  geoPromise=(async()=>{
-    const empty={ip:null,city:null,country:null};
-    try{const c=sessionStorage.getItem("sahli-geo");if(c){const p=JSON.parse(c);return{ip:p.ip||null,city:p.city||null,country:p.country||null}}}catch(e){}
-    const fj=async(u)=>{const ct=new AbortController();const t=setTimeout(()=>ct.abort(),3000);try{const r=await fetch(u,{signal:ct.signal});if(!r.ok)return null;return await r.json()}catch(e){return null}finally{clearTimeout(t)}};
-    const s=v=>(typeof v==="string"&&v.trim())?v.trim():null;
-    let geo=empty;
-    /* ٣ خدمات مجانية بالترتيب: فشل أو تحديد معدل (rate limit) في واحدة
-       — بيحصل متقطعًا خصوصًا ورا NAT مشترك — بيجرّب اللي بعدها فورًا */
-    const a=await fj("https://ipwho.is/");
-    if(a&&a.success!==false&&s(a.ip))geo={ip:s(a.ip),city:s(a.city),country:s(a.country)};
-    else{const b=await fj("https://ipapi.co/json/");
-      if(b&&s(b.ip))geo={ip:s(b.ip),city:s(b.city),country:s(b.country_name)};
-      else{const c=await fj("https://freeipapi.com/api/json/");if(c&&s(c.ipAddress))geo={ip:s(c.ipAddress),city:s(c.cityName),country:s(c.countryName)}}}
-    /* النتيجة الفاشلة (من غير IP) لا تُخزَّن — المحاولة الجاية تعيد الطلب */
-    if(geo.ip){try{sessionStorage.setItem("sahli-geo",JSON.stringify(geo))}catch(e){}}
-    return geo;
-  })();
-  /* نتيجة فاضية (الخدمة محجوبة/بطيئة) لا تتلزّق طول الجلسة: الزيارة
-     الجاية تعيد المحاولة بدل ما كل زيارات الجلسة تطلع «غير متاح» */
-  geoPromise.then(g=>{if(!g.ip)geoPromise=null});
-  return geoPromise;
-}
+function visitorGeo(){return Promise.resolve({})}
 /* تسجيل زيارة (صفحة + وقت + IP/موقع الزائر من متصفحه) — محليًا + رفع لجدول visits في Supabase.
    التسجيل بيستنى تحديد الموقع بحد أقصى ٢٫٥ ثانية: أول زيارة في الجلسة
    بتحمل الـ IP والمدينة والدولة زي اللي بعدها، ولو الخدمة بطيئة أو
@@ -272,7 +249,7 @@ async function load(){
   if(LIVE()){
     // تحميل مكتبة supabase-js من CDN (ستاتيك بالكامل — مناسب لـ GitHub Pages)
     await new Promise((res,rej)=>{const s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";s.integrity="sha256-hZaWX+kY5lZgChtWjToWj1wNPSkMAIhrtvRKZVXbAec=";s.crossOrigin="anonymous";
       s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(()=>null);
     if(window.supabase){
       sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
