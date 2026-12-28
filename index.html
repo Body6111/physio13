@@ -164,14 +164,7 @@ function visitorGeo(){
    التسجيل بيستنى تحديد الموقع بحد أقصى ٢٫٥ ثانية: أول زيارة في الجلسة
    بتحمل الـ IP والمدينة والدولة زي اللي بعدها، ولو الخدمة بطيئة أو
    محجوبة الزيارة تتسجل من غير موقع بدل ما تضيع أو تتأخر */
-function logVisit(page){
-  const timeout=new Promise(res=>setTimeout(()=>res({ip:null,city:null,country:null}),2500));
-  Promise.race([visitorGeo(),timeout]).then(geo=>{
-    const v={page,ip:geo.ip,city:geo.city,country:geo.country,created_at:new Date().toISOString()};
-    const arr=lsGet("sahli-visits",[]);arr.push(v);lsSet("sahli-visits",arr.slice(-2000));
-    if(LIVE()&&sb){sb.from("visits").insert({page,ip:geo.ip,city:geo.city,country:geo.country}).then(()=>{},()=>{})}
-  });
-}
+function logVisit(page){try{if(sessionStorage.getItem("sahli-visit-logged"))return;sessionStorage.setItem("sahli-visit-logged","1");sb.from("visits").insert({page}).then(()=>{},()=>{})}catch(e){}}
 /* تسجيل نشاط أدمن باسمه — محليًا + محاولة رفع لجدول activity_log */
 function logActivity(action,kind,subject_slug,item_title){
   const a={admin_name:adminName()||"أدمن",action,kind:kind||"",subject_slug:subject_slug||"",item_title:String(item_title||"").slice(0,300),created_at:new Date().toISOString()};
@@ -282,7 +275,7 @@ async function load(){
       s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
       s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(()=>null);
     if(window.supabase){
-      sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
       /* البيانات وجلسة الأدمن بيتحمّلوا بالتوازي — أول عرض أسرع */
       const [,sessRes]=await Promise.all([
         fetchAllLive().catch(()=>{published=[]}),
@@ -1184,7 +1177,7 @@ async function adminUnlock(){
   err.textContent="بيتحقق من الكود...";
   const {data,error}=await sb.rpc("check_admin_code",{candidate:code});
   if(error){err.textContent="التحقق لسه مش متفعل في Supabase — نفّذ قسم 6 من ملف supabase-setup.sql في SQL Editor";return}
-  if(data!==true){err.textContent="الكود غير صحيح — الأدمن مش هيتفتح";return}
+  if(!data||!data.session){err.textContent="بيانات الدخول غير صحيحة — الأدمن مش هيتفتح";return}session=data.session;
   /* الكود صح — الخطوة اللي كانت ناقصة وخلّت الكتابة تقف على «سجّل دخول
      الأدمن الأول»: إنشاء جلسة Supabase Auth لحساب الأدمن المشترك
      تلقائيًا، لأن سياسات RLS بتقصر الكتابة على دور authenticated.
@@ -1194,11 +1187,6 @@ async function adminUnlock(){
      ومفيش أي سر مكتوب في الملف ده. لو التفعيل لسه ما اتعملش في
      Supabase، الأدمن بيفتح للعرض وبانر اللوحة بيشرح خطوة التفعيل. */
   err.textContent="الكود صح ✓ — بيتم تفعيل جلسة الكتابة...";
-  const em=await sb.rpc("admin_signin_email",{candidate:code});
-  if(!em.error&&em.data){
-    const si=await sb.auth.signInWithPassword({email:em.data,password:code});
-    if(!si.error&&si.data&&si.data.session)session=si.data.session;
-  }
   adminUnlocked=true;
   render();
 }
