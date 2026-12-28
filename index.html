@@ -202,7 +202,7 @@ let semPending=null;
 let tab="video", visible=10, editing=null; // editing = {kind,id}
 let confirmDeleteKey=null; // (لم يعد مستخدمًا — تأكيد الحذف بقى بنافذة askConfirm الداخلية)
 const $app=document.getElementById("app");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); const safeUrl=u=>{try{const x=new URL(String(u||""),location.href);return["http:","https:"].includes(x.protocol)?esc(x.href):"#"}catch(e){return"#"}}; try{Object.keys(localStorage).filter(k=>k.startsWith("sb-")||k==="sahli-visits").forEach(k=>localStorage.removeItem(k))}catch(e){}
 const localItems=()=>{try{return JSON.parse(localStorage.getItem(LS_KEY)||"[]")}catch{return[]}};
 const saveLocal=items=>localStorage.setItem(LS_KEY,JSON.stringify(items));
 const allItems=()=>LIVE()?[...published]:[...localItems(),...published];
