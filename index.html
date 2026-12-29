@@ -1181,7 +1181,7 @@ async function uploadToStorage(file,statusEl){
   if(!session){statusEl.textContent=WRITE_SESSION_MSG;return null}
   uploadBusy=true; statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
-  if(!ALLOWED_UPLOAD_EXT.includes(ext))throw new Error('النوع غير مسموح — pdf/png/jpg/doc/ppt بس');if(file.size>ADMIN_MAX_UPLOAD_BYTES)throw new Error('حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا');const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file)))throw new Error('النوع غير مسموح — pdf/png/jpg/doc/ppt بس');if(file.size>ADMIN_MAX_UPLOAD_BYTES)throw new Error('حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا');const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
   const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});
   uploadBusy=false;
   if(up.error){statusEl.textContent="فشل الرفع: "+up.error.message+" — تأكد إن قسم 13 من ملف supabase-setup.sql اتنفذ مرة واحدة في Supabase (بيعمل باكت التخزين وسياساته)";return null}
@@ -1532,7 +1532,7 @@ function sgKindChanged(){
 const VISITOR_MAX_UPLOAD_BYTES=30*1024*1024;const ADMIN_MAX_UPLOAD_BYTES=100*1024*1024;const ALLOWED_UPLOAD_EXT=['pdf','png','jpg','jpeg','doc','docx','ppt','pptx'];const uploadExt=f=>(f.name.split('.').pop()||'').toLowerCase();const dailyCount=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');return o.d===new Date().toDateString()?o.n||0:0}catch(e){return 0}};const bumpDaily=k=>{try{localStorage.setItem(k,JSON.stringify({d:new Date().toDateString(),n:dailyCount(k)+1}))}catch(e){}}; // visitor uploads disabled
 async function visitorUploadToStorage(file,statusEl){
   if(!LIVE()||!sb){statusEl.textContent="الرفع محتاج اتصال Supabase مفعّل في النسخة دي — حط لينك للمحتوى بدل الرفع";return null}
-  if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من 30 ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
+  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';return null}if(dailyCount('sahli-uploads')>=3){statusEl.textContent='وصلت لحد 3 رفعات النهاردة من الجهاز ده';statusEl.className='err';return null}if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من 30 ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
   statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
   const path="suggestions/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
@@ -1556,7 +1556,7 @@ async function suggestImageChosen(input){
   document.getElementById("sg-img").value=url;
   st.textContent="تم رفع الصورة ✓ ولينكها اتحط في خانة لينك الصورة";
 }
-async function sendSuggestion(slug){
+async function sendSuggestion(slug){if(dailyCount('sahli-suggestions')>=3){alert('وصلت لحد 3 اقتراحات النهاردة من الجهاز ده');return}
   const k=document.getElementById("sg-kind").value, err=document.getElementById("sg-err");
   const d={subject_slug:slug,kind:k,
     title:document.getElementById("sg-title").value.trim(),
