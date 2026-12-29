@@ -1181,7 +1181,7 @@ async function uploadToStorage(file,statusEl){
   if(!session){statusEl.textContent=WRITE_SESSION_MSG;return null}
   uploadBusy=true; statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
-  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file)))throw new Error('النوع غير مسموح — pdf/png/jpg/doc/ppt بس');if(file.size>ADMIN_MAX_UPLOAD_BYTES)throw new Error('حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا');const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';return null}if(file.size>ADMIN_MAX_UPLOAD_BYTES){statusEl.textContent='حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا';statusEl.className='err';return null}const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
   const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});
   uploadBusy=false;
   if(up.error){statusEl.textContent="فشل الرفع: "+up.error.message+" — تأكد إن قسم 13 من ملف supabase-setup.sql اتنفذ مرة واحدة في Supabase (بيعمل باكت التخزين وسياساته)";return null}
@@ -1543,7 +1543,7 @@ async function visitorUploadToStorage(file,statusEl){
 async function suggestFileChosen(input){
   const f=input.files&&input.files[0]; input.value=""; if(!f)return;
   const st=document.getElementById("sg-upload-status");
-  const url=await visitorUploadToStorage(f,st); if(!url)return;
+  const url=await visitorUploadToStorage(f,st); if(!url)return; bumpDaily('sahli-uploads');
   document.getElementById("sg-url").value=url;
   const t=document.getElementById("sg-title");
   if(t&&!t.value.trim())t.value=f.name.replace(/\.[^.]+$/,"");
@@ -1552,7 +1552,7 @@ async function suggestFileChosen(input){
 async function suggestImageChosen(input){
   const f=input.files&&input.files[0]; input.value=""; if(!f)return;
   const st=document.getElementById("sg-img-upload-status");
-  const url=await visitorUploadToStorage(f,st); if(!url)return;
+  const url=await visitorUploadToStorage(f,st); if(!url)return; bumpDaily('sahli-uploads');
   document.getElementById("sg-img").value=url;
   st.textContent="تم رفع الصورة ✓ ولينكها اتحط في خانة لينك الصورة";
 }
@@ -1578,7 +1578,7 @@ async function sendSuggestion(slug){if(dailyCount('sahli-suggestions')>=3){alert
   } else {
     const arr=lsGet("sahli-suggestions",[]); arr.unshift({id:Date.now(),status:"pending",created_at:new Date().toISOString(),...d}); lsSet("sahli-suggestions",arr);
   }
-  suggestOpen=false; alert("شكرًا! اقتراحك وصل للأدمن، ولو اتقبل هيظهر في المادة على طول ✓"); render();
+  bumpDaily('sahli-suggestions'); suggestOpen=false; alert("شكرًا! اقتراحك وصل للأدمن، ولو اتقبل هيظهر في المادة على طول ✓"); render();
 }
 async function loadSuggestionsStatic(){
   const host=document.getElementById("sug-list"); if(!host)return;
