@@ -1529,7 +1529,7 @@ function sgKindChanged(){
    للزوار بالإدراج في مجلد suggestions/ بس (قسم 16 في
    supabase-setup.sql) — مفيش تعديل ولا حذف للزوار، والقراءة عامة
    أصلًا من قسم 13. الاقتراح نفسه بيتبعت بعد كده للأدمن للمراجعة. */
-const VISITOR_MAX_UPLOAD_BYTES=0; // visitor uploads disabled
+const VISITOR_MAX_UPLOAD_BYTES=30*1024*1024;const ADMIN_MAX_UPLOAD_BYTES=100*1024*1024;const ALLOWED_UPLOAD_EXT=['pdf','png','jpg','jpeg','doc','docx','ppt','pptx'];const uploadExt=f=>(f.name.split('.').pop()||'').toLowerCase();const dailyCount=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');return o.d===new Date().toDateString()?o.n||0:0}catch(e){return 0}};const bumpDaily=k=>{try{localStorage.setItem(k,JSON.stringify({d:new Date().toDateString(),n:dailyCount(k)+1}))}catch(e){}}; // visitor uploads disabled
 async function visitorUploadToStorage(file,statusEl){
   if(!LIVE()||!sb){statusEl.textContent="الرفع محتاج اتصال Supabase مفعّل في النسخة دي — حط لينك للمحتوى بدل الرفع";return null}
   if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من ١٢ ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
