@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>سهّلي فيزيو — Sahli Physio | علاج طبيعي سنة تانية</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230F766E'/><circle cx='32' cy='13.5' r='5' fill='white'/><path d='M32 21 C25 29 39 33 32 43' stroke='white' stroke-width='5' stroke-linecap='round' fill='none'/><polyline points='10,53 23,53 27,47 32,58 36,53 54,53' stroke='%235EEAD4' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
 <meta name="description" content="سهّلي فيزيو — Sahli Physio: منصة مواد سنة تانية علاج طبيعي، الترم الأول. فيديوهات وملفات وأسئلة لكل مادة — محتوى حي عبر Supabase Realtime." />
@@ -250,7 +250,7 @@ async function load(){
     // تحميل مكتبة supabase-js من CDN (ستاتيك بالكامل — مناسب لـ GitHub Pages)
     await new Promise((res,rej)=>{const s=document.createElement("script");
       window.__sbTry=(window.__sbTry||0)+1;s.src="supabase.min.js?v=2.45.4-"+window.__sbTry+"-"+Date.now();
-      s.onload=res;s.onerror=()=>{if(window.__sbTry<3){const n=document.createElement('script');window.__sbTry++;n.src='supabase.min.js?v=2.45.4-'+window.__sbTry+'-'+Date.now();n.onload=res;n.onerror=s.onerror;document.head.appendChild(n)}else{const el=document.getElementById('app');if(el)el.innerHTML='<div class="empty">⚠️ تعذّر تحميل مكتبة الاتصال بعد 3 محاولات. اتأكد من النت وحدّث الصفحة. <button onclick="location.reload()">إعادة تحميل</button></div>';rej(new Error('supabase load failed'))}};document.head.appendChild(s)}).catch(()=>null);
+      s.onload=()=>window.supabase?res():s.onerror();s.onerror=()=>{if(window.__sbTry<3){const n=document.createElement('script');window.__sbTry++;n.src='supabase.min.js?v=2.45.4-'+window.__sbTry+'-'+Date.now();n.onload=res;n.onerror=s.onerror;document.head.appendChild(n)}else{const el=document.getElementById('app');if(el)el.innerHTML='<div class="empty">⚠️ تعذّر تحميل مكتبة الاتصال بعد 3 محاولات. اتأكد من النت وحدّث الصفحة. <button onclick="location.reload()">إعادة تحميل</button></div>';rej(new Error('supabase load failed'))}};document.head.appendChild(s)}).catch(()=>null);
     if(window.supabase){
       sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
       /* البيانات وجلسة الأدمن بيتحمّلوا بالتوازي — أول عرض أسرع */
@@ -1181,7 +1181,7 @@ async function uploadToStorage(file,statusEl){
   if(!session){statusEl.textContent=WRITE_SESSION_MSG;return null}
   uploadBusy=true; statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
-  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';return null}if(file.size>ADMIN_MAX_UPLOAD_BYTES){statusEl.textContent='حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا';statusEl.className='err';return null}const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';uploadBusy=false;return null}if(file.size>ADMIN_MAX_UPLOAD_BYTES){statusEl.textContent='حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا';statusEl.className='err';uploadBusy=false;return null}const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
   const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});
   uploadBusy=false;
   if(up.error){statusEl.textContent="فشل الرفع: "+up.error.message+" — تأكد إن قسم 13 من ملف supabase-setup.sql اتنفذ مرة واحدة في Supabase (بيعمل باكت التخزين وسياساته)";return null}
@@ -1532,7 +1532,7 @@ function sgKindChanged(){
 const VISITOR_MAX_UPLOAD_BYTES=30*1024*1024;const ADMIN_MAX_UPLOAD_BYTES=100*1024*1024;const ALLOWED_UPLOAD_EXT=['pdf','png','jpg','jpeg','doc','docx','ppt','pptx'];const uploadExt=f=>(f.name.split('.').pop()||'').toLowerCase();const dailyCount=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');return o.d===new Date().toDateString()?o.n||0:0}catch(e){return 0}};const bumpDaily=k=>{try{localStorage.setItem(k,JSON.stringify({d:new Date().toDateString(),n:dailyCount(k)+1}))}catch(e){}}; // visitor uploads disabled
 async function visitorUploadToStorage(file,statusEl){
   if(!LIVE()||!sb){statusEl.textContent="الرفع محتاج اتصال Supabase مفعّل في النسخة دي — حط لينك للمحتوى بدل الرفع";return null}
-  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';return null}if(dailyCount('sahli-uploads')>=3){statusEl.textContent='وصلت لحد 3 رفعات النهاردة من الجهاز ده';statusEl.className='err';return null}if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من 30 ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
+  if(!ALLOWED_UPLOAD_EXT.includes(uploadExt(file))){statusEl.textContent='النوع غير مسموح — pdf/png/jpg/doc/ppt بس';statusEl.className='err';uploadBusy=false;return null}if(dailyCount('sahli-uploads')>=3){statusEl.textContent='وصلت لحد 3 رفعات النهاردة من الجهاز ده';statusEl.className='err';uploadBusy=false;return null}if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من 30 ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
   statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
   const path="suggestions/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
