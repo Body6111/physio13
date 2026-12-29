@@ -1181,7 +1181,7 @@ async function uploadToStorage(file,statusEl){
   if(!session){statusEl.textContent=WRITE_SESSION_MSG;return null}
   uploadBusy=true; statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
-  const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+  if(!ALLOWED_UPLOAD_EXT.includes(ext))throw new Error('النوع غير مسموح — pdf/png/jpg/doc/ppt بس');if(file.size>ADMIN_MAX_UPLOAD_BYTES)throw new Error('حجم الملف كبير — الحد الأقصى للأدمن 100 ميجا');const path="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
   const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});
   uploadBusy=false;
   if(up.error){statusEl.textContent="فشل الرفع: "+up.error.message+" — تأكد إن قسم 13 من ملف supabase-setup.sql اتنفذ مرة واحدة في Supabase (بيعمل باكت التخزين وسياساته)";return null}
