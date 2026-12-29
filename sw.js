@@ -5,11 +5,11 @@
    فالمحتوى يفضل محدّث لحظيًا. وكمان بيستقبل إشعارات الدفع
    (Web Push) اللي الأدمن بيبعتها من صفحة الأدمن وبيعرضها على
    الموبايل حتى والموقع مقفل تمامًا. */
-const CACHE = "sahli-physio-v5";
+const CACHE = "sahli-physio-v6";
 const CORE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
+  "./manifest.webmanifest", "./supabase.min.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/hero.webp",
