@@ -250,7 +250,7 @@ async function load(){
     // تحميل مكتبة supabase-js من CDN (ستاتيك بالكامل — مناسب لـ GitHub Pages)
     await new Promise((res,rej)=>{const s=document.createElement("script");
       window.__sbTry=(window.__sbTry||0)+1;s.src="supabase.min.js?v=2.45.4-"+window.__sbTry+"-"+Date.now();
-      s.onload=res;s.onerror=()=>{if(window.__sbTry<3){const n=document.createElement('script');window.__sbTry++;n.src='supabase.min.js?v=2.45.4-'+window.__sbTry+'-'+Date.now();n.onload=res;n.onerror=s.onerror;document.head.appendChild(n)}else{const el=document.getElementById('app');if(el)el.innerHTML='<div class="empty">⚠️ تعذّر تحميل مكتبة الاتصال بعد 3 محاولات. اتأكد من النت وحدّث الصفحة.</div>';rej(new Error('supabase load failed'))}};document.head.appendChild(s)}).catch(()=>null);
+      s.onload=res;s.onerror=()=>{if(window.__sbTry<3){const n=document.createElement('script');window.__sbTry++;n.src='supabase.min.js?v=2.45.4-'+window.__sbTry+'-'+Date.now();n.onload=res;n.onerror=s.onerror;document.head.appendChild(n)}else{const el=document.getElementById('app');if(el)el.innerHTML='<div class="empty">⚠️ تعذّر تحميل مكتبة الاتصال بعد 3 محاولات. اتأكد من النت وحدّث الصفحة. <button onclick="location.reload()">إعادة تحميل</button></div>';rej(new Error('supabase load failed'))}};document.head.appendChild(s)}).catch(()=>null);
     if(window.supabase){
       sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
       /* البيانات وجلسة الأدمن بيتحمّلوا بالتوازي — أول عرض أسرع */
@@ -1532,7 +1532,7 @@ function sgKindChanged(){
 const VISITOR_MAX_UPLOAD_BYTES=30*1024*1024;const ADMIN_MAX_UPLOAD_BYTES=100*1024*1024;const ALLOWED_UPLOAD_EXT=['pdf','png','jpg','jpeg','doc','docx','ppt','pptx'];const uploadExt=f=>(f.name.split('.').pop()||'').toLowerCase();const dailyCount=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');return o.d===new Date().toDateString()?o.n||0:0}catch(e){return 0}};const bumpDaily=k=>{try{localStorage.setItem(k,JSON.stringify({d:new Date().toDateString(),n:dailyCount(k)+1}))}catch(e){}}; // visitor uploads disabled
 async function visitorUploadToStorage(file,statusEl){
   if(!LIVE()||!sb){statusEl.textContent="الرفع محتاج اتصال Supabase مفعّل في النسخة دي — حط لينك للمحتوى بدل الرفع";return null}
-  if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من ١٢ ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
+  if(file.size>VISITOR_MAX_UPLOAD_BYTES){statusEl.textContent="حجم الملف أكبر من 30 ميجا — ارفع ملف أصغر أو حط لينك خارجي للملف";return null}
   statusEl.textContent="بيرفع الملف...";
   const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file";
   const path="suggestions/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
