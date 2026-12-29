@@ -1503,7 +1503,7 @@ function suggestHtml(s){
    <select id="sg-filecat"><option value="lecture">📚 محاضرة</option><option value="section">🧪 سكشن (عملي)</option></select></div>
    <div id="sg-title-wrap"><label for="sg-title">العنوان *</label><input id="sg-title" maxlength="300" placeholder="عنوان المصدر"></div>
    <div id="sg-url-wrap"><label for="sg-url">اللينك *</label><input id="sg-url" dir="ltr" style="text-align:left" maxlength="2000" placeholder="https://..."></div>
-   <div id="sg-upload-wrap"><label for="sg-file">⬆️ أو ارفع المحتوى من جهازك (PDF / Word / PowerPoint / صور / ملف صوت / فيديو / أي ملف)</label><input id="sg-file" type="file" onchange="suggestFileChosen(this)"><p id="sg-upload-status" class="meta">الملف بيترفع على تخزين Supabase (مجلد اقتراحات الزوار في باكت sahli-files — قسم 16 في supabase-setup.sql) ولينكه العام بيتحط في خانة اللينك تلقائيًا، فمش لازم تلصق أي لينك. الحد الأقصى ١٢ ميجا للملف.</p></div>
+   <div id="sg-upload-wrap"><label for="sg-file">⬆️ أو ارفع المحتوى من جهازك (PDF / Word / PowerPoint / صور / ملف صوت / فيديو / أي ملف)</label><input id="sg-file" type="file" onchange="suggestFileChosen(this)"><p id="sg-upload-status" class="meta">الملف بيترفع على تخزين Supabase (مجلد اقتراحات الزوار في باكت sahli-files — قسم 16 في supabase-setup.sql) ولينكه العام بيتحط في خانة اللينك تلقائيًا، فمش لازم تلصق أي لينك. الحد الأقصى 30 ميجا للملف.</p></div>
    <div id="sg-q-wrap" style="display:none"><label for="sg-q">السؤال *</label><textarea id="sg-q" rows="3" maxlength="2000"></textarea>
    <label for="sg-a">الإجابة *</label><textarea id="sg-a" rows="3" maxlength="4000"></textarea>
    <label for="sg-topic">الموضوع (اختياري)</label><input id="sg-topic" maxlength="120" placeholder="مثال: التشريح">
