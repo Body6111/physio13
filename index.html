@@ -249,8 +249,8 @@ async function load(){
   if(LIVE()){
     // تحميل مكتبة supabase-js من CDN (ستاتيك بالكامل — مناسب لـ GitHub Pages)
     await new Promise((res,rej)=>{const s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";s.integrity="sha256-hZaWX+kY5lZgChtWjToWj1wNPSKmAIhrtvRKZVXbAec=";s.crossOrigin="anonymous";
-      s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(()=>null);
+      window.__sbTry=(window.__sbTry||0)+1;s.src="supabase.min.js?v=2.45.4-"+window.__sbTry+"-"+Date.now();
+      s.onload=res;s.onerror=()=>{if(window.__sbTry<3){const n=document.createElement('script');window.__sbTry++;n.src='supabase.min.js?v=2.45.4-'+window.__sbTry+'-'+Date.now();n.onload=res;n.onerror=s.onerror;document.head.appendChild(n)}else{const el=document.getElementById('app');if(el)el.innerHTML='<div class="empty">⚠️ تعذّر تحميل مكتبة الاتصال بعد 3 محاولات. اتأكد من النت وحدّث الصفحة.</div>';rej(new Error('supabase load failed'))}};document.head.appendChild(s)}).catch(()=>null);
     if(window.supabase){
       sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
       /* البيانات وجلسة الأدمن بيتحمّلوا بالتوازي — أول عرض أسرع */
