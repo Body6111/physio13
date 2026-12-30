@@ -70,8 +70,8 @@ async function rpc(name,body){
   return r.json();
 }
 /* تغيير باسورد الصفحة من جوه الصفحة نفسها: بيتحقق من الحالي وبيغيّره
-   على سيرفر Supabase عبر دالة change_owner_code (قسم 11 في
-   supabase-setup.sql). الباسورد الجديد مش بيتحفظ في أي ملف. */
+   على سيرفر Supabase عبر دالة updateUser في Supabase Auth، والدخول بعدها بالباسورد الجديد على طول.
+   الباسورد الجديد مش بيتحفظ في أي ملف. */
 async function changePw(){const nw=document.getElementById("pw-new").value,cf=document.getElementById("pw-conf").value;const msg=document.getElementById("pw-msg");const fail=t=>{msg.innerHTML='<span style="color:#DC2626;font-weight:700">'+esc(t)+'</span>'};if(nw.length<12){fail("الباسورد الجديد قصير — 12 حرف على الأقل");return}if(nw!==cf){fail("تأكيد الباسورد مش زي الجديد");return}const{error}=await sbClient.auth.updateUser({password:nw});if(error){fail("معرفناش نغيّر الباسورد: "+error.message);return}document.getElementById("pw-cur").value="";document.getElementById("pw-new").value="";document.getElementById("pw-conf").value="";msg.innerHTML='<span style="color:var(--accent);font-weight:800">✅ اتغيّر باسورد الأدمن بنجاح</span>';}
 async function show(){
   $app.innerHTML=`<p class="meta">بيحمّل البيانات...</p>`;
@@ -109,8 +109,8 @@ async function show(){
    <section class="card"><h3>🔑 تغيير باسورد صفحة الإدارة</h3>
      <p class="meta">اختار باسورد جديد واحفظه في مكان آمن — بعد الحفظ هيبقى هو باسورد الدخول لصفحة الأدمن وصفحة الإدارة على طول، والقديم مش هيشتغل. ولو نسيت الباسورد خالص، إعادة تعيينه بتتعمل من لوحة Supabase.</p>
      <label for="pw-cur">الباسورد الحالي</label>
-     <input id="pw-cur" type="password" dir="ltr" autocomplete="off" placeholder="••••••••••">
-     <label for="pw-new">الباسورد الجديد (٤ حروف/أرقام على الأقل)</label>
+     <input id="pw-cur" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••••">
+     <label for="pw-new">الباسورد الجديد (12 حرف على الأقل)</label>
      <input id="pw-new" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••••">
      <label for="pw-conf">تأكيد الباسورد الجديد</label>
      <input id="pw-conf" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••••">
@@ -118,8 +118,8 @@ async function show(){
      <button class="btn" onclick="changePw()">💾 حفظ الباسورد الجديد</button>
    </section>`;
 }
-let savedOk=false; try{savedOk=sessionStorage.getItem("sahli-owner-ok")==="1"}catch(e){}
-if(savedOk)show(); else gate("");
+(async()=>{try{sessionStorage.removeItem("sahli-owner-ok")}catch(e){}if(!sbClient){gate("");return}const {data}=await sbClient.auth.getSession();if(data&&data.session){const adm=await sbClient.rpc("is_physio_admin");if(!adm.error&&adm.data===true){ownerToken=data.session.access_token;await show();return}await sbClient.auth.signOut();}gate("");})();
+/* الجلسة بتتستعاد فوق من Supabase بس */
 </script>
 </body>
 </html>
