@@ -93,15 +93,15 @@ const SUPABASE_ANON_KEY = "sb_publishable_OCCYtuz890QNDy9GpkBarg_CqjhCbt5";
    (هو معمول للعلن أصلًا)، أما المفتاح الخاص فمش بيتحط في أي ملف
    موقع: بيتحفظ سرًّا في الدالة وفي إعدادات المنصة الرئيسية بس */
 const VAPID_PUBLIC_KEY = "BEK_DTMNtKXqXoo25weSO5V9aaw4UsYioP5b2w8Ytg0dwEMIEHU0a3tBEA5cZU2tOrxqVLtoAMN4YrsUK-9fYsw";
-/* دخول الأدمن بالكود بس — من غير إيميل ولا باسورد في الصفحة.
-   ملحوظة أمان: الكود نفسه مش مكتوب في الملف ده خالص — التحقق بيتم
-   على السيرفر عبر دالة Supabase RPC اسمها check_admin_code (قسم 6 في
-   supabase-setup.sql)، فالكود لا يصل للمتصفح أبدًا. وبعد ما الكود
+/* دخول الأدمن بالباسورد بس — من غير إيميل ولا باسورد في الصفحة.
+   ملحوظة أمان: الباسورد نفسه مش مكتوب في الملف ده خالص — التحقق بيتم
+   على السيرفر عبر دالة Supabase RPC اسمها physio_admin_signin_email (انظر
+   supabase-admin-password-login.sql)، وبعد ما الباسورد
    يطلع صح، الصفحة بتسجّل دخول Supabase Auth تلقائيًا بحساب الأدمن
    المشترك (لأن الكتابة مقفولة بـ RLS على authenticated): الإيميل
-   بييجي من دالة admin_signin_email (قسم 12) اللي بترجّعه بس لو
-   الكود صح، وباسورد الحساب مضبوطة على السيرفر على نفس قيمة الكود
-   (مزامنة قسم 12) — فلا الكود ولا الإيميل ولا أي باسورد مكتوب هنا. */
+   بييجي من نفس الدالة اللي بترجّعه بس لو
+   الباسورد صح — الدالة بتقارنه بهاش باسورد حساب الأدمن في Supabase Auth
+   — فلا الإيميل ولا أي باسورد مكتوب هنا. */
 const LIVE = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /* المواد الثمانية — مرآة لجدول subjects (وتُقرأ من الجدول نفسه عند تفعيل Supabase) */
@@ -946,7 +946,7 @@ function renderAdmin(){
     $app.innerHTML=`
      <button class="btn ghost" onclick="go('home')">→ الرئيسية</button>
      <section class="card" style="text-align:center"><h3>✍️ اسمك إيه؟</h3>
-       <p class="meta">كل الأدمن بيدخلوا بنفس الكود — اكتب اسمك مرة واحدة في الجلسة، وكل إضافة/تعديل/حذف هيتسجل باسمك عند صاحب الموقع.</p>
+       <p class="meta">كل الأدمن بيدخلوا بنفس الباسورد — اكتب اسمك مرة واحدة في الجلسة، وكل إضافة/تعديل/حذف هيتسجل باسمك عند صاحب الموقع.</p>
        <label for="admin-name-input">اسم الأدمن</label>
        <input id="admin-name-input" maxlength="60" style="text-align:center" placeholder="مثال: عبدالرحمن">
        <button class="btn" onclick="saveAdminName()">دخول لوحة التحكم</button>
@@ -961,10 +961,10 @@ function renderAdmin(){
      ? `<div class="note ok">✅ <b>Supabase Realtime مفعّل:</b> القراءة عامة للطلبة، والكتابة للأدمن المسجّل فقط. أي إضافة/تعديل/حذف بيظهر لكل المستخدمين في ثوانٍ عبر Realtime — من غير إعادة رفع أو نشر.</div>`
      : `<div class="note">⚠️ Supabase غير مفعّل بعد: املأ SUPABASE_URL و SUPABASE_ANON_KEY في أول الملف ونفّذ supabase-setup.sql. مؤقتًا الإضافات محلية على جهازك مع تصدير content.json.</div>`}
    ${locked?`
-   <section class="card" style="text-align:center"><h3>🔐 دخول الأدمن بالكود</h3>
-     <p class="meta">اكتب كود الأدمن عشان تفتح لوحة التحكم — الكود بس، من غير إيميل. ولو الكود غلط الأدمن مش هيتفتح.</p>
-     <label for="admin-code">كود الأدمن</label>
-     <input id="admin-code" type="password" inputmode="numeric" dir="ltr" style="text-align:center;letter-spacing:4px" autocomplete="off" placeholder="••••••">
+   <section class="card" style="text-align:center"><h3>🔐 دخول الأدمن بالباسورد</h3>
+     <p class="meta">اكتب باسورد الأدمن عشان تفتح لوحة التحكم — الباسورد بس، من غير إيميل. ولو الباسورد غلط الأدمن مش هيتفتح.</p>
+     <label for="admin-code">باسورد الأدمن</label>
+     <input id="admin-code" type="password" dir="ltr" style="text-align:center;letter-spacing:4px" autocomplete="current-password" placeholder="••••••">
      <p id="login-err" style="color:#DC2626;font-weight:700"></p>
      <button class="btn" onclick="adminUnlock()">🔓 دخول الأدمن</button>
    </section>`:
@@ -1147,23 +1147,23 @@ function addSubjectStatic(){
   lsSet("sahli-local-subjects",extra); logActivity("add_subject","",slug,ar); try{localStorage.removeItem("sahli-draft:new-subject")}catch(e){} alert("تمت إضافة المادة ✓"); render();
 }
 async function adminUnlock(){
-  const code=document.getElementById("admin-code").value.trim();
+  const code=document.getElementById("admin-code").value;
   const err=document.getElementById("login-err");
-  if(!code){err.textContent="اكتب الكود الأول";return}
+  if(!code){err.textContent="اكتب الباسورد الأول";return}
   if(!sb){err.textContent="التحقق بيتم من السيرفر واتصال Supabase مش جاهز — جرّب من صفحة أدمن المنصة الرئيسية";return}
-  err.textContent="بيتحقق من الكود...";
-  const email=(prompt("إيميل الأدمن")||"").trim();if(!email){err.textContent="إيميل الأدمن مطلوب";return}const {data,error}=await sb.auth.signInWithPassword({email,password:code});
-  if(error){err.textContent="التحقق لسه مش متفعل في Supabase — نفّذ قسم 6 من ملف supabase-setup.sql في SQL Editor";return}
-  if(!data||!data.session){err.textContent="بيانات الدخول غير صحيحة — الأدمن مش هيتفتح";return}session=data.session;
+  err.textContent="بيتحقق من الباسورد...";
+  const lookup=await sb.rpc("physio_admin_signin_email",{p_password:code});if(lookup.error){err.textContent=/too many/i.test(lookup.error.message||"")?"محاولات كتير — استنى 15 دقيقة وجرّب تاني":"تعذّر التحقق دلوقتي — جرّب تاني بعد شوية";return}if(!lookup.data){err.textContent="الباسورد غير صحيح";return}const email=lookup.data;const {data,error}=await sb.auth.signInWithPassword({email,password:code});
+  if(error){err.textContent="الباسورد غير صحيح";return}
+  if(!data||!data.session){err.textContent="الباسورد غير صحيح";return}const adm=await sb.rpc("is_physio_admin");if(adm.error||adm.data!==true){await sb.auth.signOut();err.textContent="الحساب ده مش أدمن";return}session=data.session;
   /* الكود صح — الخطوة اللي كانت ناقصة وخلّت الكتابة تقف على «سجّل دخول
      الأدمن الأول»: إنشاء جلسة Supabase Auth لحساب الأدمن المشترك
      تلقائيًا، لأن سياسات RLS بتقصر الكتابة على دور authenticated.
-     الإيميل بييجي من دالة admin_signin_email (قسم 12 — بترجّعه بس لو
+     الإيميل بييجي من دالة physio_admin_signin_email (قسم 12 — بترجّعه بس لو
      الكود صح)، وباسورد الحساب مضبوطة على السيرفر على نفس قيمة الكود
      (مزامنة قسم 12)، فالأدمن بيدخل بالكود بس من غير أي خطوة زيادة،
-     ومفيش أي سر مكتوب في الملف ده. لو التفعيل لسه ما اتعملش في
-     Supabase، الأدمن بيفتح للعرض وبانر اللوحة بيشرح خطوة التفعيل. */
-  err.textContent="الكود صح ✓ — بيتم تفعيل جلسة الكتابة...";
+ومفيش أي سر مكتوب في الملف ده، ومفيش دخول من غير باسورد صح.
+*/
+  err.textContent="الباسورد صح ✓ — بيتم فتح لوحة الأدمن...";
   adminUnlocked=true;
   render();
 }
