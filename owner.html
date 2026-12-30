@@ -30,10 +30,10 @@
 <script>
 "use strict";
 /* صفحة الإدارة المخفية — لا رابط لها من أي مكان في الموقع ولا في صفحة الأدمن.
-   تتفتح من عنوانها المباشر owner.html بس، وليها باسورد خاص بيها لوحدها
-   (مختلف عن كود الأدمن) فالأدمنز ميقدروش يفتحوها.
+تتفتح من عنوانها المباشر owner.html بس، والدخول بباسورد حساب الأدمن في Supabase بس — من غير إيميل.
+   
    الباسورد نفسه مش مكتوب في الملف ده خالص — التحقق بيتم على السيرفر
-   عبر دالة Supabase RPC اسمها check_owner_code (قسم 6 في supabase-setup.sql). */
+   عبر دالة Supabase RPC اسمها physio_admin_signin_email (انظر supabase-admin-password-login.sql) وبعدها تسجيل دخول Supabase Auth بجلسة حقيقية، من غير ما الإيميل يظهر أو يتطلب من المستخدم. */
 const SUPABASE_URL="https://hxfmjsqclyveuenquivj.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_OCCYtuz890QNDy9GpkBarg_CqjhCbt5";
 const $app=document.getElementById("app"); const sbClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null; let ownerToken=null; try{localStorage.removeItem("sahli-visits");localStorage.removeItem("sahli-activity")}catch(e){}
@@ -50,13 +50,13 @@ function gate(err){
      <p dir="ltr" style="font-weight:900;color:var(--accent);letter-spacing:.03em;margin:2px 0">Abdelrhman Safwat</p>
      <p class="meta">صفحة خاصة بصاحب الموقع — اكتب الباسورد عشان تعرض الإحصائيات وسجل النشاط.</p>
      <label for="code">باسورد صفحة الإدارة</label>
-     <input id="code" type="password" dir="ltr" style="text-align:center;letter-spacing:4px" autocomplete="off" placeholder="••••••••••">
+     <input id="code" type="password" dir="ltr" style="text-align:center;letter-spacing:4px" autocomplete="current-password" placeholder="••••••••••">
      ${err?`<p style="color:#DC2626;font-weight:700">${esc(err)}</p>`:""}
      <button class="btn" onclick="unlock()">🔓 فتح</button>
      <p><a class="btn ghost" href="index.html">🏠 رجوع للموقع</a></p>
    </section>`;
 }
-async function unlock(){const code=document.getElementById("code").value;if(!code){gate("اكتب الباسورد الأول");return}const email=(prompt("إيميل الأدمن")||"").trim();if(!email||!sbClient){gate("إيميل الأدمن مطلوب");return}const{data,error}=await sbClient.auth.signInWithPassword({email,password:code});if(error||!data.session){gate("بيانات الدخول غير صحيحة");return}const adm=await sbClient.rpc("is_physio_admin");if(adm.error||adm.data!==true){await sbClient.auth.signOut();gate("الحساب ده مش أدمن");return}ownerToken=data.session.access_token;await show();}
+async function unlock(){const code=document.getElementById("code").value;if(!code){gate("اكتب الباسورد الأول");return}if(!sbClient){gate("تعذّر الاتصال بخدمة الدخول — جرّب تاني بعد شوية");return}const lookup=await sbClient.rpc("physio_admin_signin_email",{p_password:code});if(lookup.error){gate(/too many/i.test(lookup.error.message||"")?"محاولات كتير — استنى 15 دقيقة وجرّب تاني":"تعذّر التحقق دلوقتي — جرّب تاني بعد شوية");return}if(!lookup.data){gate("الباسورد غير صحيح");return}const email=lookup.data;const{data,error}=await sbClient.auth.signInWithPassword({email,password:code});if(error||!data.session){gate("الباسورد غير صحيح");return}const adm=await sbClient.rpc("is_physio_admin");if(adm.error||adm.data!==true){await sbClient.auth.signOut();gate("الحساب ده مش أدمن");return}ownerToken=data.session.access_token;await show();}
 async function fetchTable(table){
   try{
     const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=id.desc&limit=2000`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+(ownerToken||SUPABASE_ANON_KEY)}});
@@ -107,7 +107,7 @@ async function show(){
      ${activity.length?activity.slice(0,200).map(a=>`<div class="rowitem" style="display:block"><strong>👤 ${esc(a.admin_name||"أدمن")} — ${esc(LABELS[a.action]||a.action)}${a.item_title?": "+esc(a.item_title):""}</strong><div class="meta">${a.subject_slug?"المادة: "+esc(a.subject_slug)+" · ":""}${fmt(a.created_at)}</div></div>`).join(""):'<p class="meta">لسه مفيش نشاط متسجل.</p>'}
    </section>
    <section class="card"><h3>🔑 تغيير باسورد صفحة الإدارة</h3>
-     <p class="meta">اختر باسورد جديد للصفحة دي واحفظه في مكان آمن — بعد الحفظ، الباسورد القديم مش هيفتح الصفحة تاني. التغيير بيتم على سيرفر Supabase (دالة change_owner_code — قسم 11 في supabase-setup.sql) والباسورد الجديد مش بيتحفظ في أي ملف. ولو نسيت الباسورد خالص، مفيش طريقة لاسترجاعه — الحل الوحيد وقتها تعديله بنفسك من SQL Editor في Supabase.</p>
+     <p class="meta">اختار باسورد جديد واحفظه في مكان آمن — بعد الحفظ هيبقى هو باسورد الدخول لصفحة الأدمن وصفحة الإدارة على طول، والقديم مش هيشتغل. ولو نسيت الباسورد خالص، إعادة تعيينه بتتعمل من لوحة Supabase.</p>
      <label for="pw-cur">الباسورد الحالي</label>
      <input id="pw-cur" type="password" dir="ltr" autocomplete="off" placeholder="••••••••••">
      <label for="pw-new">الباسورد الجديد (٤ حروف/أرقام على الأقل)</label>
